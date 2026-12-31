@@ -1,0 +1,57 @@
+{
+    "appointment_counter": 1,
+    "appointments": [
+        {
+            "date": "2027-01-04",
+            "doctor_id": "d1",
+            "id": "A0001",
+            "patient_name": "Ahmed Samy",
+            "reason": "follow-up",
+            "status": "booked",
+            "time": "09:20"
+        }
+    ],
+    "doctors": [
+        {
+            "end_time": "13:00",
+            "id": "d1",
+            "name": "Sara Nabil",
+            "slot_minutes": 20,
+            "specialty": "cardiology",
+            "start_time": "09:00",
+            "working_days": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+        },
+        {
+            "end_time": "14:00",
+            "id": "d2",
+            "name": "Omar Fathy",
+            "slot_minutes": 30,
+            "specialty": "pediatrics",
+            "start_time": "10:00",
+            "working_days": [
+                0,
+                2,
+                4
+            ]
+        }
+    ],
+    "walkin_counter": 1,
+    "walkins": [
+        {
+            "doctor_id": "d1",
+            "id": "W0001",
+            "patient_name": "Mona Adel",
+            "priority": "elderly",
+            "reason": "",
+            "sequence": 1,
+            "status": "waiting"
+        }
+    ]
+}

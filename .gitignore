@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+# Local clinic database (the sample in examples/ is tracked)
+/clinic.json
+/clinic.json.tmp
