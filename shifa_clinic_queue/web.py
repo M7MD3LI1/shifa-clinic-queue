@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .core import Clinic, ClinicError, Doctor, parse_date
+from .core import BookingConflict, Clinic, ClinicError, Doctor, parse_date
 
 DASHBOARD_HTML = Path(__file__).with_name("dashboard.html")
 
@@ -144,11 +144,18 @@ class ClinicService:
 
     def book(self, payload: dict) -> dict:
         date = payload.get("date") or _date.today().isoformat()
-        return self._write(
-            lambda c: asdict(c.book(
-                payload.get("doctor_id", ""), payload.get("patient_name", ""),
-                date, payload.get("time", ""), payload.get("reason", ""))),
-            date)
+        try:
+            return self._write(
+                lambda c: asdict(c.book(
+                    payload.get("doctor_id", ""), payload.get("patient_name", ""),
+                    date, payload.get("time", ""), payload.get("reason", ""))),
+                date)
+        except BookingConflict:
+            doctor = self.clinic.doctors.get(payload.get("doctor_id", ""))
+            name = f"د. {doctor.name}" if doctor else "الدكتور"
+            raise BookingConflict(
+                f"الموعد {payload.get('time', '')} عند {name} محجوز بالفعل، "
+                "اختار موعدًا تانيًا") from None
 
     def cancel(self, payload: dict) -> dict:
         date = payload.get("date") or _date.today().isoformat()
