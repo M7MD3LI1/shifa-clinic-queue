@@ -1,8 +1,26 @@
 # Shifa Clinic Queue
 
-A small clinic appointment and walk-in queue manager that runs from the
-terminal, written in pure Python (standard library only — nothing to
-install).
+A small clinic appointment and walk-in queue manager with an
+interactive Arabic web dashboard (and a CLI for those who like it),
+written in pure Python (standard library only — nothing to install).
+
+## Dashboard
+
+```bash
+python -m shifa_clinic_queue.web --db clinic.json --port 8000 --demo
+# then open http://127.0.0.1:8000
+```
+
+`--demo` seeds a realistic Egyptian clinic (four doctors, today's
+bookings and a walk-in queue) when the database is empty. The
+dashboard is a single Arabic RTL page: daily stats cards (bookings,
+waiting, emergencies, free slots), each doctor's schedule with
+booked/free slots, click a free slot to book it, cancel a booking to
+free it instantly, a priority walk-in queue with wait estimates, and
+live search across doctors and patients. Every action goes through
+the same core rules as the CLI, so a double-booking is rejected by
+the domain logic itself and shown as a clear message in the page.
+State persists to the same JSON file the CLI uses.
 
 I built this because small clinics around me still run their day from a
 paper notebook: appointments in one column, walk-ins squeezed in the
@@ -110,10 +128,11 @@ clinic.save("clinic.json")
 python -m unittest discover -s tests -v
 ```
 
-28 tests cover slot generation, double-booking conflicts, off-boundary
+34 tests cover slot generation, double-booking conflicts, off-boundary
 and outside-hours rejection, cancellation freeing slots, priority
-ordering, wait estimates, the schedule report, JSON round-tripping and
-the full CLI flow.
+ordering, wait estimates, the schedule report, JSON round-tripping,
+the full CLI flow, and the dashboard state/service layer (demo seed,
+slot rendering data, conflict rejection and persistence).
 
 ## Project layout
 
@@ -123,9 +142,12 @@ shifa_clinic_queue/
     __main__.py    python -m entry point
     core.py        doctors, booking, queue, schedule, persistence
     cli.py         argparse commands
+    web.py         dashboard server (http.server) + JSON API
+    dashboard.html Arabic RTL dashboard page
 tests/
     test_core.py
     test_cli.py
+    test_web.py
 examples/
     clinic.json    sample database
 ```

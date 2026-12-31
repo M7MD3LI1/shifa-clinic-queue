@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شفا — لوحة إدارة العيادة</title>
+<style>
+:root{
+  --teal:#0e7c86; --teal-dark:#0a5c64; --teal-soft:#e3f2f3;
+  --ink:#16323a; --muted:#6b828a; --bg:#f2f6f7; --card:#ffffff;
+  --line:#dce8ea; --green:#1d9d6c; --green-soft:#e2f5ec;
+  --red:#d64545; --red-soft:#fdecec; --amber:#d9930d; --amber-soft:#fdf3df;
+  --radius:16px; --shadow:0 6px 24px rgba(14,80,90,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,var(--teal-dark),var(--teal) 60%,#14a0a8);color:#fff;padding:22px 0 64px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:28px;font-weight:800;border:1px solid rgba(255,255,255,.35)}
+.brand h1{font-size:26px;line-height:1.15}
+.brand p{opacity:.85;font-size:13.5px}
+.head-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.head-tools input,.head-tools select{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.search{min-width:230px}
+main{margin-top:-44px;padding-bottom:44px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:flex;align-items:center;gap:14px;border:1px solid var(--line)}
+.stat .icon{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none}
+.stat b{font-size:27px;display:block;line-height:1.1}
+.stat span{color:var(--muted);font-size:13px}
+.i-teal{background:var(--teal-soft)} .i-amber{background:var(--amber-soft)}
+.i-red{background:var(--red-soft)} .i-green{background:var(--green-soft)}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h2{font-size:18px;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.doctor{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.doctor:last-child{margin-bottom:0}
+.doc-head{display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.doc-head h3{font-size:16.5px}
+.doc-head .spec{color:var(--teal);font-size:13px;font-weight:600}
+.doc-meta{margin-inline-start:auto;color:var(--muted);font-size:12.5px;text-align:left}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.b-free{background:var(--green-soft);color:var(--green)}
+.b-booked{background:var(--teal-soft);color:var(--teal-dark)}
+.b-emergency{background:var(--red-soft);color:var(--red)}
+.b-elderly{background:var(--amber-soft);color:var(--amber)}
+.b-regular{background:#eef2f3;color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+.slot{border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;font-size:13px;background:#fbfdfd;position:relative}
+.slot .time{font-weight:800;font-size:14.5px;direction:ltr;text-align:right}
+.slot .who{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.free{cursor:pointer;border-color:#bfe6d4;background:var(--green-soft)}
+.slot.free:hover{border-color:var(--green);transform:translateY(-1px)}
+.slot.booked{background:var(--teal-soft);border-color:#bcdde1}
+.slot button{position:absolute;top:6px;inset-inline-end:6px;border:0;background:transparent;color:var(--red);cursor:pointer;font-size:15px;line-height:1;padding:2px}
+form label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+form input,form select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff}
+form input:focus,form select:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+.btn{width:100%;margin-top:16px;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-dark)}
+.btn.alt{background:#fff;color:var(--teal-dark);border:1.5px solid var(--teal)}
+.msg{display:none;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:13px;font-weight:600}
+.msg.ok{display:block;background:var(--green-soft);color:#14714d}
+.msg.err{display:block;background:var(--red-soft);color:#a52f2f}
+.queue-item{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.pos{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:14px}
+.queue-item .grow{flex:1;min-width:0}
+.queue-item b{font-size:14.5px}
+.queue-item small{color:var(--muted);display:block}
+.wait{text-align:center;flex:none}
+.wait b{color:var(--teal-dark);font-size:16px}
+.wait small{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 26px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr;gap:10px}.brand h1{font-size:21px}.search{min-width:160px;flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="logo">✚</div>
+      <div><h1>شفا — إدارة العيادة</h1><p>حجوزات وطابور انتظار من غير دفتر ولا لخبطة</p></div>
+    </div>
+    <div class="head-tools">
+      <input class="search" id="search" type="search" placeholder="ابحث عن دكتور أو مريض…">
+      <input id="date" type="date">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><div class="icon i-teal">🗓️</div><div><b id="st-bookings">–</b><span>حجز اليوم</span></div></div>
+    <div class="stat"><div class="icon i-amber">⏳</div><div><b id="st-waiting">–</b><span>في طابور الانتظار</span></div></div>
+    <div class="stat"><div class="icon i-red">🚨</div><div><b id="st-emergencies">–</b><span>حالة طارئة</span></div></div>
+    <div class="stat"><div class="icon i-green">✅</div><div><b id="st-free">–</b><span>موعد فاضي</span></div></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>جدول اليوم</h2>
+      <p class="sub">اضغط على أي موعد فاضي عشان تحجزه، و✕ بتلغي الحجز وتحرّر الموعد فورًا.</p>
+      <div id="doctors"></div>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <h2>حجز جديد</h2>
+        <p class="sub">الحجز المزدوج مرفوض تلقائيًا من النظام.</p>
+        <form id="book-form">
+          <label>الدكتور</label><select id="bk-doctor"></select>
+          <label>اسم المريض</label><input id="bk-patient" required placeholder="مثال: أحمد سامي">
+          <label>الموعد</label><select id="bk-time"></select>
+          <label>سبب الزيارة</label><input id="bk-reason" placeholder="اختياري">
+          <button class="btn" type="submit">تأكيد الحجز</button>
+          <div class="msg" id="bk-msg"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>طابور الانتظار</h2>
+        <p class="sub">الطوارئ أولًا، ثم كبار السن، ثم الحالات العادية.</p>
+        <div id="queue"></div>
+        <form id="walkin-form">
+          <label>الدكتور</label><select id="wi-doctor"></select>
+          <label>اسم المريض</label><input id="wi-patient" required placeholder="مثال: عم حسن">
+          <label>الأولوية</label>
+          <select id="wi-priority">
+            <option value="regular">عادية</option>
+            <option value="elderly">كبار سن</option>
+            <option value="emergency">طارئة</option>
+          </select>
+          <label>سبب الزيارة</label><input id="wi-reason" placeholder="اختياري">
+          <button class="btn alt" type="submit">إضافة للطابور</button>
+          <div class="msg" id="wi-msg"></div>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>شفا — Shifa Clinic Queue · Muhammad Ali</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const PRIORITY = {emergency:"طارئة", elderly:"كبار سن", regular:"عادية"};
+let state = null;
+
+const today = new Date();
+$("date").value = today.toISOString().slice(0,10);
+
+async function api(path, payload){
+  const res = await fetch(path, payload ? {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(payload)} : undefined);
+  const data = await res.json();
+  if(!res.ok || data.ok === false) throw new Error(data.error || "حدث خطأ");
+  return data;
+}
+
+async function load(){
+  state = await api("/api/state?date=" + $("date").value);
+  render();
+}
+
+function doctorOptions(sel, keep){
+  const current = keep ? sel.value : "";
+  sel.innerHTML = state.doctors.map(d =>
+    `<option value="${d.id}">د. ${d.name} — ${d.specialty}</option>`).join("");
+  if(current) sel.value = current;
+}
+
+function fillTimes(){
+  const doc = state.doctors.find(d => d.id === $("bk-doctor").value);
+  const free = doc ? doc.slots.filter(s => s.status === "free") : [];
+  $("bk-time").innerHTML = free.length
+    ? free.map(s => `<option value="${s.time}">${s.time}</option>`).join("")
+    : `<option value="">لا توجد مواعيد فاضية</option>`;
+}
+
+function render(){
+  $("st-bookings").textContent = state.stats.bookings;
+  $("st-waiting").textContent = state.stats.waiting;
+  $("st-emergencies").textContent = state.stats.emergencies;
+  $("st-free").textContent = state.stats.free_slots;
+
+  const q = $("search").value.trim();
+  const visible = state.doctors.filter(d =>
+    !q || d.name.includes(q) || d.specialty.includes(q) ||
+    d.slots.some(s => s.patient_name.includes(q)) ||
+    d.queue.some(w => w.patient_name.includes(q)));
+
+  $("doctors").innerHTML = visible.length ? visible.map(d => `
+    <article class="doctor">
+      <div class="doc-head">
+        <div class="avatar">${d.name.trim()[0] || "د"}</div>
+        <div><h3>د. ${d.name}</h3><div class="spec">${d.specialty}</div></div>
+        <div class="doc-meta">
+          ${d.start_time} – ${d.end_time} · كشف ${d.slot_minutes} دقيقة<br>
+          <span class="badge b-booked">${d.booked_count} حجز</span>
+          <span class="badge b-free">${d.free_count} فاضي</span>
+        </div>
+      </div>
+      ${d.working ? `<div class="slots">${d.slots.map(s => s.status === "free"
+        ? `<div class="slot free" onclick="pickSlot('${d.id}','${s.time}')">
+             <div class="time">${s.time}</div><div class="who">متاح للحجز</div></div>`
+        : `<div class="slot booked">
+             <button title="إلغاء الحجز" onclick="cancelBooking('${s.appointment_id}')">✕</button>
+             <div class="time">${s.time}</div><div class="who">${s.patient_name}</div></div>`
+      ).join("")}</div>` : `<div class="empty">الدكتور لا يعمل في هذا اليوم</div>`}
+    </article>`).join("")
+    : `<div class="empty">لا توجد نتائج مطابقة للبحث</div>`;
+
+  const queue = state.doctors.flatMap(d =>
+    d.queue.map(w => ({...w, doctor_name:d.name})));
+  $("queue").innerHTML = queue.length ? queue.map(w => `
+    <div class="queue-item">
+      <div class="pos">${w.position}</div>
+      <div class="grow"><b>${w.patient_name}</b>
+        <small>د. ${w.doctor_name}${w.reason ? " · " + w.reason : ""}</small></div>
+      <span class="badge b-${w.priority}">${PRIORITY[w.priority]}</span>
+      <div class="wait"><b>${w.estimated_wait_minutes}</b><small>دقيقة انتظار</small></div>
+    </div>`).join("")
+    : `<div class="empty">الطابور فاضي دلوقتي 🎉</div>`;
+
+  doctorOptions($("bk-doctor"), true);
+  doctorOptions($("wi-doctor"), true);
+  fillTimes();
+}
+
+function pickSlot(doctorId, time){
+  $("bk-doctor").value = doctorId;
+  fillTimes();
+  $("bk-time").value = time;
+  $("bk-patient").focus();
+  document.querySelector("aside").scrollIntoView({behavior:"smooth"});
+}
+
+function showMsg(id, text, ok){
+  const el = $(id);
+  el.textContent = text;
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+
+async function cancelBooking(appointmentId){
+  try{
+    const data = await api("/api/cancel",
+      {appointment_id: appointmentId, date: $("date").value});
+    state = data.state; render();
+    showMsg("bk-msg", "تم إلغاء الحجز وتحرير الموعد ✅", true);
+  }catch(err){ showMsg("bk-msg", err.message, false); }
+}
+
+$("book-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  try{
+    const data = await api("/api/book", {
+      doctor_id: $("bk-doctor").value, patient_name: $("bk-patient").value,
+      date: $("date").value, time: $("bk-time").value,
+      reason: $("bk-reason").value});
+    state = data.state; render();
+    $("bk-patient").value = ""; $("bk-reason").value = "";
+    showMsg("bk-msg", "تم الحجز بنجاح ✅", true);
+  }catch(err){ showMsg("bk-msg", "⚠️ " + err.message, false); }
+});
+
+$("walkin-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  try{
+    const data = await api("/api/walkin", {
+      doctor_id: $("wi-doctor").value, patient_name: $("wi-patient").value,
+      priority: $("wi-priority").value, reason: $("wi-reason").value,
+      date: $("date").value});
+    state = data.state; render();
+    $("wi-patient").value = ""; $("wi-reason").value = "";
+    showMsg("wi-msg", "اتضاف للطابور حسب أولويته ✅", true);
+  }catch(err){ showMsg("wi-msg", "⚠️ " + err.message, false); }
+});
+
+$("bk-doctor").addEventListener("change", fillTimes);
+$("date").addEventListener("change", load);
+$("search").addEventListener("input", render);
+load();
+</script>
+</body>
+</html>
